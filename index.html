@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Mundo — Boutique Stay &amp; AI Concierge Demo</title>
+  <meta
+    name="description"
+    content="Hotel Mundo portfolio demo showcasing a Voiceflow AI virtual concierge for check-in/check-out, pet policies, cancellations, booking checks, and honest human escalation."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --ink: #161c1d;
+      --muted: #586568;
+      --teal: #11a39c;
+      --teal-dark: #0b7b75;
+      --deep: #0f2021;
+      --deep-soft: #162e30;
+      --border: #e6e2d8;
+      --accent-gold: #c9a86a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .container {
+      width: min(1120px, 92%);
+      margin: 0 auto;
+    }
+
+    /* Portfolio Demo Ribbon */
+    .demo-banner {
+      background: var(--deep);
+      color: #dce7e6;
+      font-size: 0.8rem;
+      padding: 0.55rem 1rem;
+      text-align: center;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .demo-banner strong {
+      color: #5eead4;
+      font-weight: 600;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 248, 244, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 0;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.5rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--deep);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--deep);
+      color: #fff;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid var(--accent-gold);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--deep);
+    }
+
+    /* Subtle helper toast when widget can't load (e.g. file://) */
+    .widget-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.5rem;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--deep);
+      color: #f4f7f6;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 12px;
+      padding: 0.85rem 1.2rem;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      max-width: min(460px, 92vw);
+      text-align: center;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .widget-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .widget-toast a {
+      color: #5eead4;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.55rem;
+      border-radius: 999px;
+      font-family: "Inter", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(17, 163, 156, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #eef5f4;
+      border-color: rgba(238, 245, 244, 0.32);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(238, 245, 244, 0.6);
+    }
+
+    .btn-nav {
+      padding: 0.55rem 1.15rem;
+      font-size: 0.85rem;
+      background: var(--deep);
+      color: #ffffff;
+    }
+
+    .btn-nav:hover {
+      background: var(--teal-dark);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 24%, rgba(17, 163, 156, 0.30), transparent 46%),
+        radial-gradient(circle at 12% 85%, rgba(201, 168, 106, 0.16), transparent 42%),
+        linear-gradient(135deg, #0d1d1f 0%, #142c2e 55%, #0f2223 100%);
+      color: #f4f7f6;
+      padding: 5.5rem 0 5rem;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 56px 56px;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #5eead4;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 4.4rem);
+      line-height: 1.06;
+      color: #ffffff;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero p {
+      font-size: 1.08rem;
+      color: #cfe0de;
+      max-width: 580px;
+      margin-bottom: 2.2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+    }
+
+    /* Quick Facts Strip */
+    .facts-wrap {
+      margin-top: -2.2rem;
+      position: relative;
+      z-index: 5;
+    }
+
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 18px 40px rgba(15, 32, 33, 0.06);
+      overflow: hidden;
+    }
+
+    .fact {
+      padding: 1.45rem 1.5rem;
+      border-right: 1px solid var(--border);
+    }
+
+    .fact:last-child {
+      border-right: none;
+    }
+
+    .fact-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .fact-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--deep);
+    }
+
+    /* Sections */
+    section {
+      padding: 4.5rem 0;
+    }
+
+    .section-header {
+      max-width: 620px;
+      margin-bottom: 2.4rem;
+    }
+
+    .section-header .eyebrow {
+      color: var(--teal-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-header h2 {
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      line-height: 1.12;
+      color: var(--deep);
+      margin-bottom: 0.65rem;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    /* Policy Grid */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.4rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.85rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(17, 163, 156, 0.45);
+      box-shadow: 0 12px 28px rgba(15, 32, 33, 0.05);
+    }
+
+    .card-num {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--teal-dark);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 1.55rem;
+      color: var(--deep);
+      margin-bottom: 0.6rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    /* Demo Prompts Box */
+    .demo-section {
+      padding-top: 0.5rem;
+      padding-bottom: 4.5rem;
+    }
+
+    .demo-box {
+      background: var(--deep);
+      color: #edf4f3;
+      border-radius: 20px;
+      padding: 2.75rem;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .demo-box h2 {
+      font-size: clamp(1.9rem, 3.2vw, 2.5rem);
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+    }
+
+    .demo-box p {
+      color: #bdd0ce;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .prompt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+    }
+
+    .prompt-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 0.85rem 1.05rem;
+      font-size: 0.88rem;
+      color: #e9f2f1;
+    }
+
+    .prompt-chip span {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5eead4;
+      margin-bottom: 0.18rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.4rem 0;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .footer-strong {
+      color: var(--deep);
+      font-weight: 600;
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .facts {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .fact:nth-child(2) {
+        border-right: none;
+      }
+
+      .fact:nth-child(1),
+      .fact:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .demo-box {
+        grid-template-columns: 1fr;
+        padding: 2rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links a {
+        display: none;
+      }
+
+      .hero {
+        padding: 4rem 0 3.8rem;
+      }
+
+      .facts {
+        grid-template-columns: 1fr;
+      }
+
+      .fact {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .fact:last-child {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <strong>Portfolio Prototype</strong> — Fictional hotel website showcasing the live <strong>Hotel Mundo Assistant</strong> built with Voiceflow. Click the teal chat bubble in the bottom-right corner to try it.
+  </div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-mark">HM</span>
+        Hotel Mundo
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#policies">Policies</a>
+        <a href="#test-assistant">Try the AI</a>
+        <a href="#contact">Contact</a>
+        <button type="button" class="btn btn-nav" onclick="openConcierge()">
+          Chat with Hotel Mundo Virtual Assistant
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-inner">
+          <span class="eyebrow">Boutique Hospitality · 24/7 Digital Front Desk</span>
+          <h1>Warm hospitality, answered in seconds.</h1>
+          <p>
+            Welcome to Hotel Mundo. Need check-in times, pet fees, cancellation rules, or help with a reservation? Our virtual concierge is ready around the clock—and connects you straight to reception whenever a human touch is needed.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onclick="openConcierge()">
+              Chat with Hotel Mundo Virtual Assistant
+            </button>
+            <a href="#policies" class="btn btn-secondary">View Guest Policies</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container facts-wrap">
+      <div class="facts">
+        <div class="fact">
+          <div class="fact-label">Check-in</div>
+          <div class="fact-value">From 15:00</div>
+        </div>
+        <div class="fact">
+          <div class="fact-label">Check-out</div>
+          <div class="fact-value">Until 12:00</div>
+        </div>
+        <div class="fact">
+          <div class="fact-label">Pet Policy</div>
+          <div class="fact-value">Dogs &amp; Cats · €25 / stay</div>
+        </div>
+        <div class="fact">
+          <div class="fact-label">Reception Desk</div>
+          <div class="fact-value">0043 5200000</div>
+        </div>
+      </div>
+    </div>
+
+    <section id="policies">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Stay Information</span>
+          <h2>Key guest policies at a glance</h2>
+          <p>
+            Everything guests ask our front desk most often—available here and answered conversationally through the live AI concierge.
+          </p>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <span class="card-num">01</span>
+            <h3>Check-in &amp; Check-out</h3>
+            <p>
+              Standard check-in starts at 15:00 and check-out is at 12:00. Early check-in or late check-out can be arranged for €50 subject to availability—complimentary for ACCOR loyalty members.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num">02</span>
+            <h3>Pet-Friendly Stays</h3>
+            <p>
+              Dogs and cats of any size are warmly welcomed for €25 per pet, per stay. For unusual pets or special accommodations, please contact our front desk directly.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num">03</span>
+            <h3>Cancellations &amp; Rates</h3>
+            <p>
+              Flexible bookings cancel free up to 24 hours before arrival (first night charged thereafter). Non-refundable rates are charged 100% with no refund.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="test-assistant" class="demo-section">
+      <div class="container">
+        <div class="demo-box">
+          <div>
+            <span class="eyebrow">Interactive AI Demo</span>
+            <h2>Stress-test the concierge</h2>
+            <p>
+              Built in Voiceflow using real hotel front-office scenarios and sociolinguistic principles—try happy paths as well as messy, multi-part, and escalation edge cases.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="openConcierge()">
+              Chat with Hotel Mundo Virtual Assistant
+            </button>
+          </div>
+          <div class="prompt-list">
+            <div class="prompt-chip">
+              <span>Multi-constraint query</span>
+              "I booked a non-refundable rate and I'm bringing 2 dogs and a rabbit as an ACCOR member."
+            </div>
+            <div class="prompt-chip">
+              <span>Privacy-safe lookup</span>
+              "Can you check my booking? My name is Maria Smith."
+            </div>
+            <div class="prompt-chip">
+              <span>Billing escalation</span>
+              "I'm upset about a billing issue and want to speak to a human manager right now."
+            </div>
+            <div class="prompt-chip">
+              <span>Out-of-scope guardrail</span>
+              "Do you have a rooftop pool, and what's the weather tomorrow?"
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container footer-inner">
+      <div>
+        <span class="footer-strong">Hotel Mundo</span> · Reception: 0043 5200000
+      </div>
+      <div>
+        Fictional hospitality prototype · AI Conversation Design demo powered by Voiceflow
+      </div>
+    </div>
+  </footer>
+
+  <div id="widgetToast" class="widget-toast" role="status" aria-live="polite">
+    The embedded chat needs a live <code>https://</code> site (like Netlify Drop) or ad-blockers paused.
+    <br />
+    You can also
+    <a href="https://creator.voiceflow.com/share/6b311f5a17f842c1174c129d/environment/main/published" target="_blank" rel="noopener noreferrer">
+      open Hotel Mundo Virtual Assistant directly
+    </a>.
+  </div>
+
+  <script>
+    var toastTimer;
+    function showWidgetToast() {
+      var toast = document.getElementById("widgetToast");
+      if (!toast) return;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        toast.classList.remove("show");
+      }, 7000);
+    }
+
+    function openConcierge() {
+      if (window.voiceflow && window.voiceflow.chat && typeof window.voiceflow.chat.open === "function") {
+        window.voiceflow.chat.open();
+        return;
+      }
+
+      // Retry briefly in case the widget script is still finishing load
+      var attempts = 0;
+      var checker = setInterval(function () {
+        attempts += 1;
+        if (window.voiceflow && window.voiceflow.chat && typeof window.voiceflow.chat.open === "function") {
+          clearInterval(checker);
+          window.voiceflow.chat.open();
+        } else if (attempts >= 10) {
+          clearInterval(checker);
+          showWidgetToast();
+        }
+      }, 250);
+    }
+  </script>
+
+  <!-- Voiceflow Web Chat Widget -->
+  <script type="text/javascript">
+    (function (d, t) {
+      var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+      v.onload = function () {
+        window.voiceflow.chat.load({
+          verify: { projectID: "6b311f5a17f842c1174c129e" },
+          url: "https://general-runtime.voiceflow.com",
+          voice: {
+            url: "https://runtime-api.voiceflow.com"
+          }
+        });
+      };
+      v.src = "https://cdn.voiceflow.com/widget-next/bundle.mjs";
+      v.type = "text/javascript";
+      s.parentNode.insertBefore(v, s);
+    })(document, "script");
+  </script>
+</body>
+</html>
