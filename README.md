@@ -44,6 +44,8 @@ Name-Only Booking Lookup
 Guest: "Can you check my booking? My name is Maria Smith."
 v1: Offered lookup by name alone or deflected straight to reception without asking for the confirmation code.
 v2: "I'd be happy to help, Maria! To pull up your reservation, could you share your booking confirmation number? It should start with the letter Q."
+v1: It didn't provide any booking detail.
+v2: The updated version uses a spread sheet integrated into the project, having virtual booking details, so Agent can assist further if cancellation required, for instance. 
 
 Multi-Constraint Policy Check
 
